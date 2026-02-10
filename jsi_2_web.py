@@ -22,6 +22,28 @@ BASE_DIR = Path(__file__).resolve().parent
 CSV_PATH = BASE_DIR / "sample_3.csv"    # ✅ 추가
 df_raw = pd.read_csv(CSV_PATH)                 # ✅ 수정 (CSV_PATH가 정의되어 있어야 함)
 
+def set_korean_font():
+    font_path = BASE_DIR / "fonts" / "NanumGothic.ttf"
+
+    plt.rcParams["axes.unicode_minus"] = False
+
+    # 폰트 없거나, 너무 작으면(=LFS 포인터/깨짐) 스킵
+    if not font_path.exists():
+        return
+    if font_path.stat().st_size < 10_000:   # 10KB 미만이면 폰트일 가능성 거의 없음
+        return
+
+    try:
+        fm.fontManager.addfont(str(font_path))
+        font_name = fm.FontProperties(fname=str(font_path)).get_name()
+        plt.rcParams["font.family"] = font_name
+    except Exception:
+        # 폰트 로딩 실패해도 앱은 계속 실행
+        return
+
+set_korean_font()
+
+
 # 필수 컬럼 체크
 required_cols = ["sigungu", "ksic1_code", "jobbig_code", "mdate", "S", "A", "L"]
 missing = [c for c in required_cols if c not in df_raw.columns]
@@ -647,5 +669,6 @@ else:
                     plot_start="2021-01-01"
                 )
                 st.pyplot(fig, clear_figure=True)
+
 
 
