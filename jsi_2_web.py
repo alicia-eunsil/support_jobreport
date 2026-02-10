@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from pandas.tseries.offsets import MonthEnd, MonthBegin
+import matplotlib.font_manager as fm
 import streamlit as st
 import warnings
 from statsmodels.tsa.exponential_smoothing.ets import ETSModel
@@ -669,6 +670,7 @@ else:
                     plot_start="2021-01-01"
                 )
                 st.pyplot(fig, clear_figure=True)
+
 
 
 
