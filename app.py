@@ -13,7 +13,7 @@ from src.exporting import display_frame, export_excel
 from src.models import DataError, Query, now_seoul
 from src.runtime import access_password, api_key, data, metadata
 
-st.set_page_config(page_title="일자리정책 데이터 빌더", page_icon="📊", layout="wide")
+st.set_page_config(page_title="일자리정책 데이터 빌더", page_icon="📊", layout="wide", initial_sidebar_state="collapsed")
 st.markdown("""<style>
 .block-container{padding-top:2rem;max-width:1450px}h1{letter-spacing:-1.4px}h2,h3{letter-spacing:-.6px}
 [data-testid="stSidebar"]{border-right:1px solid #e5ebed}
