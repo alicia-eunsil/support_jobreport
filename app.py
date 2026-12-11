@@ -125,13 +125,14 @@ def check_password():
 
 def main():
     st.markdown('<div class="eyebrow">LOCAL EMPLOYMENT · DATA BUILDER</div>', unsafe_allow_html=True)
-    st.title("일자리정책 데이터 빌더")
     password = access_password()
+    authenticated = bool(password) and st.session_state.get("authenticated_digest") == hashlib.sha256(password.encode()).digest()
+    st.title("일자리정책 데이터 빌더" if authenticated else "일자리공시제 데이터 빌더")
     if not password:
         st.session_state.clear()
         st.info("접속 비밀번호 설정을 기다리고 있습니다. 관리자에게 문의해 주세요.")
         return
-    if st.session_state.get("authenticated_digest") != hashlib.sha256(password.encode()).digest():
+    if not authenticated:
         st.session_state.pop("authenticated_digest", None)
         with st.form("login", clear_on_submit=True):
             st.text_input("접속 비밀번호", type="password", key="password_input")
