@@ -1,0 +1,47 @@
+﻿moduleId,name,category,phase,mappingStatus,sourceTable,regionAxis,period,metrics,remaining
+population_total,전체 인구 규모·추이,인구,mvp_candidate,available,101/DT_1B040A3,A -> objL1,Y,T20:명,담당자 업무 양식 검토
+population_sex,성별 인구,인구,mvp_candidate,available,101/DT_1B040A3,A -> objL1,Y,"T20:명,T21:명,T22:명",담당자 업무 양식 검토
+population_age,연령별 인구,인구,mvp_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+population_older,고령인구·고령화,인구,mvp_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+population_youth,청년인구 별도 분석,인구,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+population_migration,인구이동(전입·전출·순이동),인구,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+population_town,읍면동별 인구,인구,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+population_foreign,외국인·외국인주민,인구,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+fertility_rate,합계출산율,인구,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+population_projection,장래인구추계,인구,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+employment_key,주요 고용지표(고용률·실업률 등),고용,mvp_candidate,available,101/DT_1ES3A01S,A -> objL1,S,"T6:%,T7:%,T11:%,T8:%",담당자 업무 양식 검토
+labor_force,경제활동인구·취업자·실업자 총괄,고용,mvp_candidate,available,101/DT_1ES3A01S,A -> objL1,S,"T1:천명,T2:천명,T3:천명,T4:천명",담당자 업무 양식 검토
+inactive_population,비경제활동인구,고용,mvp_candidate,available,101/DT_1ES3A01S,A -> objL1,S,T5:천명,담당자 업무 양식 검토
+inactive_reason,비경제활동 사유,고용,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+employment_sex,성별 취업자,고용,mvp_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+employment_age,연령별 취업자,고용,mvp_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+employment_rate_sex_age,성·연령별 고용률,고용,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+employment_industry,산업별 취업자,고용,mvp_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+employment_occupation,직업(직종)별 취업자,고용,mvp_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+employment_status,종사상지위별 취업자,고용,mvp_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+insurance_workers,고용보험 피보험자,고용,excluded,excluded,,,,,사용자 요청: API 연계 불가로 고용보험 피보험자 지표 제외
+insurance_workplaces,고용보험 적용 사업장,고용,excluded,excluded,,,,,사용자 요청: API 연계 불가로 고용보험 적용 사업장 지표 제외
+job_matching,구인·구직·취업 실적,고용,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+commute_actual,거주지 내·외 통근 취업자,고용,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+work_residence_balance,거주지·근무지 기준 취업자 비교,고용,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+regional_activity_population,지역활동인구 및 비중,고용,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+health_insurance,건강보험 가입 현황,고용,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+establishment_total,사업체·종사자 총괄 장기 추이,산업,mvp_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+establishment_industry,산업별 사업체 수,산업,mvp_candidate,available,210/DT_1K63001_FRM101,B -> objL2,Y,T001:개,최신 표 및 공표이력 별도 검토
+establishment_workers_industry,산업별 사업체 종사자 수,산업,mvp_candidate,available,210/DT_1K63001_FRM101,B -> objL2,Y,T002:명,최신 표 및 공표이력 별도 검토
+establishment_size,종사자 규모별 사업체·종사자,산업,mvp_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+establishment_town,읍면동별 사업체·종사자·공장,산업,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+establishment_organization,조직형태별 사업체·종사자,산업,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+establishment_owner,대표자 성별·연령별 사업체,산업,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+establishment_worker_status,사업체 종사자의 종사상지위,산업,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+grdp,지역내총생산(GRDP)·1인당 GRDP,경제,mvp_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+industry_lq,산업 특화도(입지계수 LQ),산업,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+specialized_industry,특화산업 사업체·종사자,산업,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+industrial_complex,산업단지·산업집적시설 현황,산업,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+knowledge_industry_center,지식산업센터·벤처시설 현황,산업,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+factory_registration,공장등록 현황,산업,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+social_enterprise,사회적기업·마을기업 현황,산업,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+local_budget,예산·재정 여건,재정,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+fiscal_ratio,재정자립도·재정자주도,재정,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+national_provincial_employment,전국·경기도 고용상황 별도 분석,보조자료,extension_candidate,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요
+labor_market_issues,노동시장 문제·정책 대응 분석,종합,analysis_only,needs_review,,,,,API 통계표·정의·분류·단위·기간·권한 검증 필요

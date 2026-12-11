@@ -1,0 +1,15 @@
+.streamlit/secrets.toml
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.cache/
+artifacts/
+*.log
+.DS_Store
