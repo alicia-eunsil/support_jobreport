@@ -119,9 +119,17 @@ def main():
     st.markdown('<div class="eyebrow">LOCAL EMPLOYMENT · DATA BUILDER</div>', unsafe_allow_html=True)
     st.title("일자리정책 데이터 빌더")
     st.markdown('<div class="intro">일자리대책에 필요한 지역현황 자료를 한곳에서.<br>지역과 통계를 선택하고, 결과를 Excel로 내려받으세요.</div>', unsafe_allow_html=True)
+    with st.container(border=True):
+        region = st.radio(
+            "기준지역 선택 · 경기도 및 31개 시군",
+            REGIONS,
+            index=None,
+            format_func=lambda name: "경기도 전체" if name == "경기도" else name,
+            horizontal=True,
+            key="region",
+        )
     with st.sidebar:
-        st.subheader("작성 지역")
-        region = st.selectbox("기준지역", [None, *REGIONS], format_func=lambda value: value or "지역을 선택하세요", key="region")
+        st.subheader("작성 정보")
         st.date_input("작성기준일", now_seoul().date(), disabled=True)
         st.caption("현재 공표된 자료를 조회합니다. 과거 공표본 재현은 제공하지 않습니다.")
         st.button("선택 초기화", on_click=reset_selection, use_container_width=True)
@@ -149,7 +157,7 @@ def main():
     with settings:
         st.subheader("2. 통계별 조건 설정")
         if not region or not selected:
-            st.markdown('<div class="welcome">왼쪽에서 <b>기준지역</b>과 <b>조회할 통계</b>를 선택하세요.<br>통계마다 기간·비교지역을 따로 설정할 수 있습니다.</div>', unsafe_allow_html=True)
+            st.markdown('<div class="welcome">자료를 조회하려면 <b>기준지역</b>과 <b>조회할 통계</b>를 선택하세요.<br>통계마다 기간·비교지역을 따로 설정할 수 있습니다.</div>', unsafe_allow_html=True)
         for position, module_id in enumerate(selected):
             module = get_module(module_id)
             with st.container(border=True):
