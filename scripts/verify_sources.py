@@ -72,7 +72,7 @@ def verify_ui():
     app.checkbox(key="pick_employment_key").check().run()
     app.radio(key="stat_category").set_value("산업").run()
     app.checkbox(key="pick_establishment_industry").check().run()
-    app.selectbox(key="policy_employment_key").select("half_2").run()
+    app.radio(key="policy_employment_key").set_value("half_2").run()
     next(w for w in app.selectbox if str(w.key).startswith("count_employment_key")).select(3).run()
     next(b for b in app.button if b.label == "선택한 자료 조회").click().run()
     passed = not app.exception and not app.error and len(app.table) == 3

@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
-from .helpers import POP_ITEMS, POP_PERIODS, population_rows
+from .helpers import EMP_ITEMS, EMP_PERIODS, POP_ITEMS, POP_PERIODS, population_rows
 from src.models import DataError, now_seoul
 
 
@@ -68,12 +68,16 @@ class AppTests(unittest.TestCase):
             ).split()
             self.assertEqual(region.options, ["경기도 전체", *municipalities])
             self.assertIsNone(region.value)
-            self.assertTrue(any("준비 중" in box.value for box in app.info))
+            self.assertTrue(any("KOSIS_API_KEY" in box.value for box in app.warning))
+            region.select("수원시").run()
+            app.checkbox(key="pick_population_total").check().run()
+            self.assertFalse(any(b.label == "선택한 자료 조회" for b in app.button))
             network.assert_not_called()
 
     def test_category_switch_keeps_selection_and_order(self):
-        with patch("src.runtime.api_key", return_value=""):
+        with patch("src.runtime.api_key", return_value="fixture"), patch("src.runtime.metadata", return_value=(POP_ITEMS, POP_PERIODS)):
             app = self.authenticated_app()
+            app.selectbox(key="region").select("수원시").run()
             self.assertEqual([box.label for box in app.checkbox], ["전체 인구 규모·추이", "성별 인구"])
             app.checkbox(key="pick_population_total").check().run()
             app.radio(key="stat_category").set_value("고용").run()
@@ -100,12 +104,27 @@ class AppTests(unittest.TestCase):
             self.assertEqual(len(app.exception), 0)
             self.assertEqual(len(app.table), 1)
             self.assertEqual([b.label for b in app.get("download_button")],
-                             ["Excel 받기", "현재 조건과 일치하는 1개 통계 전체 Excel 받기"])
+                             ["Excel 받기"])
             app.selectbox(key="region").select("가평군").run()
             self.assertEqual(len(app.exception), 0)
             self.assertTrue(any("변경" in warning.value for warning in app.warning))
             self.assertEqual(len(app.table), 0)
             self.assertEqual(len(app.get("download_button")), 0)
+
+    def test_employment_requires_half_and_period_before_query(self):
+        with patch("src.runtime.api_key", return_value="fixture"), patch("src.runtime.metadata", return_value=(EMP_ITEMS, EMP_PERIODS)):
+            app = self.authenticated_app()
+            app.selectbox(key="region").select("수원시").run()
+            app.radio(key="stat_category").set_value("고용").run()
+            app.checkbox(key="pick_employment_key").check().run()
+            self.assertTrue(next(b for b in app.button if b.label == "선택한 자료 조회").disabled)
+            app.radio(key="policy_employment_key").set_value("half_2").run()
+            period = next(box for box in app.selectbox if box.label == "조회할 기간")
+            self.assertIsNone(period.value)
+            period.select(2).run()
+            self.assertFalse(app.exception)
+            self.assertFalse(next(b for b in app.button if b.label == "선택한 자료 조회").disabled)
+            self.assertTrue(any("2023~2024년" in cap.value for cap in app.caption))
 
     def test_partial_failure_keeps_successful_module(self):
         def data_response(key, source_id, params):
