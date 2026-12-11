@@ -1,10 +1,14 @@
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
 from .helpers import POP_ITEMS, POP_PERIODS, population_rows
 from src.models import DataError, now_seoul
+
+
+APP_PATH = str(Path(__file__).resolve().parents[1] / "app.py")
 
 
 class AppTests(unittest.TestCase):
@@ -20,14 +24,14 @@ class AppTests(unittest.TestCase):
         self.assertEqual(len(app.exception), 0)
 
     def authenticated_app(self):
-        app = AppTest.from_file("app.py", default_timeout=30).run()
+        app = AppTest.from_file(APP_PATH, default_timeout=30).run()
         self.submit_password(app, self.password)
         return app
 
     def test_unconfigured_and_incorrect_password_block_access(self):
         with patch("src.runtime.api_key") as key:
             self.password_setting.return_value = ""
-            app = AppTest.from_file("app.py").run()
+            app = AppTest.from_file(APP_PATH).run()
             self.assertFalse(app.exception)
             self.assertFalse(app.text_input)
             self.assertFalse(app.selectbox)
