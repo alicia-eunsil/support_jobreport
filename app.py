@@ -31,8 +31,19 @@ def excel_bytes(snapshots_json: str):
 
 def reset_selection():
     st.session_state["module_selection"] = []
+    for module_id in MODULES:
+        st.session_state.pop(f"pick_{module_id}", None)
     st.session_state["snapshots"] = {}
     st.session_state["failures"] = {}
+
+
+def toggle_module(module_id):
+    selected = st.session_state["module_selection"]
+    if st.session_state[f"pick_{module_id}"]:
+        if module_id not in selected:
+            selected.append(module_id)
+    elif module_id in selected:
+        selected.remove(module_id)
 
 
 def move_module(module_id, direction):
@@ -169,17 +180,22 @@ def main():
     selection, settings = st.columns([1, 2], gap="large")
     with selection:
         st.subheader("1. 필요한 통계 선택")
-        search = st.text_input("통계 검색", placeholder="예: 인구, 고용률, 사업체")
-        category = st.selectbox("분야", ["전체", "인구", "고용", "산업", "경제", "재정", "보조자료", "종합"])
-        # Keep the selector stable when searching so existing selections survive.
-        selected = st.multiselect("조회할 통계", list(MODULES), format_func=lambda mid: MODULES[mid].label, key="module_selection")
-        matches = [m for m in catalog if (category == "전체" or m["category"] == category) and (not search or search.casefold() in m["name"].casefold())]
-        with st.expander(f"전체 통계 목록 · {len(matches)}개", expanded=bool(search)):
-            for item in matches:
-                ready = item["id"] in MODULES
+        available = {mid: module for mid, module in MODULES.items() if module.enabled}
+        categories = list(dict.fromkeys(module.category for module in available.values()))
+        category = st.radio("분야", categories, horizontal=True, key="stat_category")
+        selected = st.session_state.setdefault("module_selection", [])
+        st.markdown(f"**{category} 분야에서 조회할 통계**")
+        for mid, module in available.items():
+            if module.category == category:
+                widget_key = f"pick_{mid}"
+                st.session_state.setdefault(widget_key, mid in selected)
+                st.checkbox(module.label, key=widget_key, on_change=toggle_module, args=(mid,))
+        st.caption("다른 분야의 통계도 함께 선택할 수 있습니다.")
+        with st.expander("전체 통계 제공 현황"):
+            for item in catalog:
+                ready = item["id"] in available
                 st.markdown(f"**{item['name']}** · {'조회 가능' if ready else '원천 검토 중'}")
                 st.caption(f"활용 확인 {item['evidence']['confirmed_city_count']}/30개 시군 · {item['category']}")
-        st.caption(f"현재 {len(MODULES)}개 모듈의 연결을 제공하며, 제공 대상 {len(catalog)}개 통계 중 검증된 항목부터 확장합니다.")
     queries = {}
     with settings:
         st.subheader("2. 통계별 조건 설정")

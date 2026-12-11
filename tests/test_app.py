@@ -71,11 +71,30 @@ class AppTests(unittest.TestCase):
             self.assertTrue(any("준비 중" in box.value for box in app.info))
             network.assert_not_called()
 
+    def test_category_switch_keeps_selection_and_order(self):
+        with patch("src.runtime.api_key", return_value=""):
+            app = self.authenticated_app()
+            self.assertEqual([box.label for box in app.checkbox], ["전체 인구 규모·추이", "성별 인구"])
+            app.checkbox(key="pick_population_total").check().run()
+            app.radio(key="stat_category").set_value("고용").run()
+            self.assertEqual([box.label for box in app.checkbox], ["주요 고용지표", "경제활동인구·취업자·실업자 총괄", "비경제활동인구"])
+            app.checkbox(key="pick_employment_key").check().run()
+            app.button(key="up_employment_key").click().run()
+            app.radio(key="stat_category").set_value("인구").run()
+            self.assertTrue(app.checkbox(key="pick_population_total").value)
+            self.assertEqual(app.session_state["module_selection"], ["employment_key", "population_total"])
+            app.checkbox(key="pick_population_total").uncheck().run()
+            self.assertEqual(app.session_state["module_selection"], ["employment_key"])
+            next(b for b in app.button if b.label == "선택 초기화").click().run()
+            app.radio(key="stat_category").set_value("고용").run()
+            self.assertFalse(app.checkbox(key="pick_employment_key").value)
+            self.assertFalse(app.session_state["module_selection"])
+
     def test_query_then_condition_change_blocks_old_result(self):
         with patch("src.runtime.api_key", return_value="fixture-only"), patch("src.runtime.metadata", return_value=(POP_ITEMS, POP_PERIODS)), patch("src.runtime.data", return_value=(population_rows(), now_seoul().isoformat())):
             app = self.authenticated_app()
             app.selectbox(key="region").select("수원시").run()
-            app.multiselect(key="module_selection").select("population_total").run()
+            app.checkbox(key="pick_population_total").check().run()
             button = next(b for b in app.button if b.label == "선택한 자료 조회")
             button.click().run()
             self.assertEqual(len(app.exception), 0)
@@ -96,7 +115,8 @@ class AppTests(unittest.TestCase):
         with patch("src.runtime.api_key", return_value="fixture-only"), patch("src.runtime.metadata", return_value=(POP_ITEMS, POP_PERIODS)), patch("src.runtime.data", side_effect=data_response):
             app = self.authenticated_app()
             app.selectbox(key="region").select("수원시").run()
-            app.multiselect(key="module_selection").select("population_total").select("population_sex").run()
+            app.checkbox(key="pick_population_total").check().run()
+            app.checkbox(key="pick_population_sex").check().run()
             next(b for b in app.button if b.label == "선택한 자료 조회").click().run()
             self.assertEqual(len(app.exception), 0)
             self.assertEqual(len(app.table), 1)
