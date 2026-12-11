@@ -145,12 +145,12 @@ def main():
     st.session_state.setdefault("failures", {})
     st.markdown('<div class="intro">일자리대책에 필요한 지역현황 자료를 한곳에서.<br>지역과 통계를 선택하고, 결과를 Excel로 내려받으세요.</div>', unsafe_allow_html=True)
     with st.container(border=True):
-        region = st.radio(
+        region = st.selectbox(
             "기준지역 선택 · 경기도 및 31개 시군",
             REGIONS,
             index=None,
             format_func=lambda name: "경기도 전체" if name == "경기도" else name,
-            horizontal=True,
+            placeholder="기준지역을 선택하세요",
             key="region",
         )
     with st.sidebar:
