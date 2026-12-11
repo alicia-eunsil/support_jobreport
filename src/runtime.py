@@ -18,6 +18,14 @@ def api_key() -> str:
         return ""
 
 
+def access_password() -> str:
+    try:
+        value = st.secrets.get("APP_PASSWORD", os.environ.get("APP_PASSWORD", ""))
+    except (FileNotFoundError, KeyError):
+        value = os.environ.get("APP_PASSWORD", "")
+    return value if isinstance(value, str) and value.strip() else ""
+
+
 @st.cache_resource(show_spinner=False)
 def client(key: str) -> KosisClient:
     return KosisClient(key)

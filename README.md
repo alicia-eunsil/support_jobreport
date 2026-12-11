@@ -1,6 +1,6 @@
 # 일자리정책 데이터 빌더
 
-경기도·31개 시군 일자리대책 작성에 필요한 지역현황 표와 그래프를 제공하는 독립형 Streamlit 서비스입니다. 로그인 없이 공개 이용하며, KOSIS Open API에서 조회한 자료를 사용합니다. 전체 보고서와 AI 분석은 범위에서 제외합니다.
+경기도·31개 시군 일자리대책 작성에 필요한 지역현황 표와 그래프를 제공하는 독립형 Streamlit 서비스입니다. 공용 접속 비밀번호를 입력하면 KOSIS Open API에서 자료를 조회할 수 있습니다. 전체 보고서와 AI 분석은 범위에서 제외합니다.
 
 ## 현재 구현 범위
 
@@ -32,9 +32,10 @@ Copy-Item .streamlit/secrets.toml.example .streamlit/secrets.toml
 
 ```toml
 KOSIS_API_KEY = "발급받은 인증키"
+APP_PASSWORD = ""  # 따옴표 안에 사용할 접속 비밀번호를 입력하세요.
 ```
 
-환경변수 `KOSIS_API_KEY`도 지원하며 환경변수를 우선합니다. 키는 서버에서만 사용하고 화면·다운로드·오류 메시지에 포함하지 않습니다. `.streamlit/secrets.toml`은 `.gitignore`에서 제외했습니다.
+두 값 모두 서버 환경변수로도 설정할 수 있습니다. 접속 비밀번호가 비어 있으면 서비스는 잠긴 상태로 유지됩니다. 실제 설정 파일 `.streamlit/secrets.toml`은 Git 업로드 대상에서 제외됩니다.
 
 ```powershell
 .\.venv\Scripts\python -m streamlit run app.py
@@ -46,8 +47,8 @@ KOSIS_API_KEY = "발급받은 인증키"
 
 1. 이 폴더의 코드를 GitHub 저장소에 올립니다. 인증키 파일과 `artifacts/`는 제외합니다.
 2. [Streamlit Community Cloud](https://share.streamlit.io/)에서 저장소·브랜치·`app.py`를 선택합니다.
-3. Python 3.12를 선택하고 App settings → Secrets에 `KOSIS_API_KEY`를 등록합니다.
-4. 공개 앱으로 설정합니다. 사용자가 API 키를 입력하는 화면은 제공하지 않습니다.
+3. Python 3.12를 선택하고 App settings → Secrets에 `KOSIS_API_KEY`와 `APP_PASSWORD`를 등록합니다.
+4. 공개 앱으로 설정하고 접속 비밀번호를 사용할 사람에게 전달합니다.
 5. 배포 후 인구·고용·사업체 각 1개 모듈의 조회와 Excel을 확인합니다.
 
 무료 Cloud의 휴면·자원 제한은 [공식 운영 안내](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app)를 따릅니다. 접속량이 증가하면 Streamlit 코드를 유지하면서 상시 서버로 옮길 수 있습니다.

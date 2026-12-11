@@ -8,9 +8,53 @@ from src.models import DataError, now_seoul
 
 
 class AppTests(unittest.TestCase):
+    def setUp(self):
+        self.password = "테스트 전용 암호"
+        setting = patch("src.runtime.access_password", return_value=self.password)
+        self.password_setting = setting.start()
+        self.addCleanup(setting.stop)
+
+    def submit_password(self, app, value):
+        app.text_input(key="password_input").input(value)
+        next(button for button in app.button if button.label == "접속").click().run()
+        self.assertEqual(len(app.exception), 0)
+
+    def authenticated_app(self):
+        app = AppTest.from_file("app.py", default_timeout=30).run()
+        self.submit_password(app, self.password)
+        return app
+
+    def test_unconfigured_and_incorrect_password_block_access(self):
+        with patch("src.runtime.api_key") as key:
+            self.password_setting.return_value = ""
+            app = AppTest.from_file("app.py").run()
+            self.assertFalse(app.exception)
+            self.assertFalse(app.text_input)
+            self.assertFalse(app.radio)
+            self.password_setting.return_value = self.password
+            app.run()
+            self.submit_password(app, "wrong")
+            self.assertTrue(app.error)
+            self.assertFalse(app.radio)
+            self.assertFalse(app.get("download_button"))
+            key.assert_not_called()
+
+    def test_rotation_and_logout_require_password_again(self):
+        with patch("src.runtime.api_key", return_value=""):
+            app = self.authenticated_app()
+            self.assertTrue(app.radio)
+            self.password_setting.return_value = "교체한 테스트 암호"
+            app.run()
+            self.assertFalse(app.radio)
+            self.submit_password(app, self.password_setting.return_value)
+            next(button for button in app.button if button.label == "로그아웃").click().run()
+            self.assertFalse(app.exception)
+            self.assertFalse(app.radio)
+            self.assertTrue(app.text_input(key="password_input"))
+
     def test_start_without_key_and_without_network(self):
         with patch("src.runtime.api_key", return_value=""), patch("src.runtime.metadata") as network:
-            app = AppTest.from_file("app.py", default_timeout=20).run()
+            app = self.authenticated_app()
             self.assertEqual(len(app.exception), 0)
             region = app.main.radio(key="region")
             municipalities = (
@@ -25,7 +69,7 @@ class AppTests(unittest.TestCase):
 
     def test_query_then_condition_change_blocks_old_result(self):
         with patch("src.runtime.api_key", return_value="fixture-only"), patch("src.runtime.metadata", return_value=(POP_ITEMS, POP_PERIODS)), patch("src.runtime.data", return_value=(population_rows(), now_seoul().isoformat())):
-            app = AppTest.from_file("app.py", default_timeout=30).run()
+            app = self.authenticated_app()
             app.radio(key="region").set_value("수원시").run()
             app.multiselect(key="module_selection").select("population_total").run()
             button = next(b for b in app.button if b.label == "선택한 자료 조회")
@@ -46,7 +90,7 @@ class AppTests(unittest.TestCase):
                 raise DataError("합성 fixture의 일부 실패")
             return population_rows(), now_seoul().isoformat()
         with patch("src.runtime.api_key", return_value="fixture-only"), patch("src.runtime.metadata", return_value=(POP_ITEMS, POP_PERIODS)), patch("src.runtime.data", side_effect=data_response):
-            app = AppTest.from_file("app.py", default_timeout=30).run()
+            app = self.authenticated_app()
             app.radio(key="region").set_value("수원시").run()
             app.multiselect(key="module_selection").select("population_total").select("population_sex").run()
             next(b for b in app.button if b.label == "선택한 자료 조회").click().run()

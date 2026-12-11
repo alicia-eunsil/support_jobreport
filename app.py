@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 
 import streamlit as st
@@ -9,7 +11,7 @@ from src.config import CALC_LABELS, MODULES, REGIONS, SOURCES, TIME_LABELS, get_
 from src.engine import available_options, make_snapshot
 from src.exporting import display_frame, export_excel
 from src.models import DataError, Query, now_seoul
-from src.runtime import api_key, data, metadata
+from src.runtime import access_password, api_key, data, metadata
 
 st.set_page_config(page_title="일자리정책 데이터 빌더", page_icon="📊", layout="wide")
 st.markdown("""<style>
@@ -111,13 +113,36 @@ def render_result(snapshot, query):
         return True
 
 
+def check_password():
+    entered = st.session_state.pop("password_input", "")
+    password = access_password()
+    if password and hmac.compare_digest(entered.encode(), password.encode()):
+        st.session_state["authenticated_digest"] = hashlib.sha256(password.encode()).digest()
+        st.session_state.pop("login_failed", None)
+    else:
+        st.session_state["login_failed"] = True
+
+
 def main():
+    st.markdown('<div class="eyebrow">LOCAL EMPLOYMENT · DATA BUILDER</div>', unsafe_allow_html=True)
+    st.title("일자리정책 데이터 빌더")
+    password = access_password()
+    if not password:
+        st.session_state.clear()
+        st.info("접속 비밀번호 설정을 기다리고 있습니다. 관리자에게 문의해 주세요.")
+        return
+    if st.session_state.get("authenticated_digest") != hashlib.sha256(password.encode()).digest():
+        st.session_state.pop("authenticated_digest", None)
+        with st.form("login", clear_on_submit=True):
+            st.text_input("접속 비밀번호", type="password", key="password_input")
+            st.form_submit_button("접속", on_click=check_password)
+        if st.session_state.get("login_failed"):
+            st.error("비밀번호가 일치하지 않습니다.")
+        return
     catalog = load_catalog()
     key = api_key()
     st.session_state.setdefault("snapshots", {})
     st.session_state.setdefault("failures", {})
-    st.markdown('<div class="eyebrow">LOCAL EMPLOYMENT · DATA BUILDER</div>', unsafe_allow_html=True)
-    st.title("일자리정책 데이터 빌더")
     st.markdown('<div class="intro">일자리대책에 필요한 지역현황 자료를 한곳에서.<br>지역과 통계를 선택하고, 결과를 Excel로 내려받으세요.</div>', unsafe_allow_html=True)
     with st.container(border=True):
         region = st.radio(
@@ -129,6 +154,7 @@ def main():
             key="region",
         )
     with st.sidebar:
+        st.button("로그아웃", on_click=st.session_state.clear)
         st.subheader("작성 정보")
         st.date_input("작성기준일", now_seoul().date(), disabled=True)
         st.caption("현재 공표된 자료를 조회합니다. 과거 공표본 재현은 제공하지 않습니다.")

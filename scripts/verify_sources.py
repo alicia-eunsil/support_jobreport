@@ -59,8 +59,14 @@ def main():
 def verify_ui():
     """Exercise the real app and API together; no fixtures or mocks."""
     from streamlit.testing.v1 import AppTest
+    from src.runtime import access_password
+    password = access_password()
+    if not password:
+        raise SystemExit("화면 검증에는 APP_PASSWORD 설정이 필요합니다.")
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=60).run()
-    app.selectbox(key="region").select("수원시").run()
+    app.text_input(key="password_input").input(password)
+    next(b for b in app.button if b.label == "접속").click().run()
+    app.radio(key="region").set_value("수원시").run()
     app.multiselect(key="module_selection").select("population_total").select("employment_key").select("establishment_industry").run()
     app.selectbox(key="policy_employment_key").select("half_2").run()
     next(w for w in app.selectbox if str(w.key).startswith("count_employment_key")).select(3).run()
