@@ -131,7 +131,7 @@ def check_password():
         st.session_state["login_failed"] = True
 
 
-def period_query(module, region, key):
+def period_query(module, region, key, loading_area):
     policy = module.time_policies[0]
     if len(module.time_policies) > 1:
         policy = st.radio("조회할 반기", module.time_policies, index=None, horizontal=True,
@@ -140,8 +140,9 @@ def period_query(module, region, key):
             st.caption("상반기 또는 하반기를 선택하면 조회 가능한 연도가 표시됩니다.")
             return None
     try:
-        items, periods = metadata(key, module.source_id)
-        options = available_options(module.id, region, policy, items, periods)
+        with loading_area, st.spinner(f"{module.label} 조회 조건을 불러오는 중입니다…"):
+            items, periods = metadata(key, module.source_id)
+            options = available_options(module.id, region, policy, items, periods)
     except DataError as exc:
         st.warning(str(exc))
         return None
@@ -236,6 +237,7 @@ def main():
     if not key:
         return
 
+    loading_area = st.container()
     st.subheader("조회 기간")
     queries = {}
     for position, module_id in enumerate(selected):
@@ -250,7 +252,7 @@ def main():
                             on_click=move_module, args=(module_id, 1))
             else:
                 st.markdown(f"**{module.label}**")
-            query = period_query(module, region, key)
+            query = period_query(module, region, key, loading_area)
             if query is not None:
                 queries[module_id] = query
                 if len(selected) > 1 and st.button("이 통계만 조회", key=f"query_{module_id}"):
